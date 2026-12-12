@@ -1,4 +1,4 @@
-"""Column contracts shared by PySpark job, pandas reference, Redshift DDL and tests."""
+"""Column contracts used by PySpark job."""
 RAW_SCREENING_COLS = ["screening_id", "theater_id", "screen_no", "movie_id", "show_datetime", "format",
                       "capacity", "tickets_sold", "ticket_price", "concessions_revenue", "extract_ts"]
 
