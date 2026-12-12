@@ -1,0 +1,21 @@
+movie_id,title,genre,rating,runtime_min,release_date,distributor
+M01,Echoes of Orion, sci-fi ,PG-13,142,2024-11-22,Northlight
+M02,The Last Lighthouse,Drama,PG-13,118,2024-12-06,Meridian
+M03,Crimson Harvest,Horror,R,101,2024-12-20,Blackbird
+M04,Pocket Dragons,Animation,PG,96,2024-12-25,Brightpixel
+M05,Midnight at Marlowe's,Thriller,R,124,2025-01-03,Meridian
+M06,Sunny Side Up, comedy ,PG-13,104,2025-01-03,Northlight
+M07,Iron Meridian,Action,PG-13,131,2025-01-10,Titanreel
+M08,Paper Moons,ROMANCE,PG,109,2025-01-10,Brightpixel
+M09,Ghost Protocol Zero,Action,R,127,2025-01-17,Titanreel
+M10,Wanderers of the Reef,Documentary,G,88,2025-01-17,Meridian
+M11,Kitchen Wars, comedy ,R,98,2025-01-24,Blackbird
+M12,Starlight Express,Animation,G,92,2025-01-24,Brightpixel
+M13,Dust & Thunder,Western,R,138,2025-01-31,Titanreel
+M14,The Cartographer,Mystery,PG-13,115,2025-01-31,Meridian
+M15,Neon Requiem,SCI-FI,R,133,2025-02-07,Northlight
+M16,Grandma's Heist, comedy ,PG-13,106,2025-02-07,Blackbird
+M17,Tides of Ember,Fantasy,PG-13,149,2025-02-14,Titanreel
+M18,Love in Transit,Romance,PG-13,102,2025-02-14,Brightpixel
+M19,Subterranean,Horror,R,97,2025-02-21,Blackbird
+M20,Tiny Titans,Animation,PG,94,2025-02-21,Brightpixel

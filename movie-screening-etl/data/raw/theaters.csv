@@ -1,0 +1,9 @@
+theater_id,theater_name,city,state,screens
+T01, Harbor Cinemas ,SEATTLE,wa,8
+T02, Pioneer Square 12 ,portland,OR,6
+T03, Bayview Multiplex ,San Jose,CA,10
+T04, Sunset Grand ,LOS ANGELES,CA,12
+T05, Liberty Theatres ,new york,ny,9
+T06, Beacon Hill Screens ,Boston,MA,6
+T07, Lakeshore IMAX ,CHICAGO,IL,8
+T08, Lone Star Cinemas ,dallas,TX,10
