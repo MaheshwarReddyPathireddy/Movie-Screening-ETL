@@ -1,14 +1,4 @@
-"""Orchestrates the whole cloud pipeline with boto3 (no console clicking):
 
-    python src/pipeline.py upload-data              # local data/raw  -> s3://BUCKET/raw
-    python src/pipeline.py deploy-job               # ship code + create/update the Glue job
-    python src/pipeline.py run-job   [--start 2025-01-01 --end 2025-02-28]
-    python src/pipeline.py load      [--start ... --end ...]   # S3 curated -> Redshift (upsert)
-    python src/pipeline.py all       [--start ... --end ...]   # everything above, in order
-    python src/pipeline.py check                    # row counts in Redshift
-
-All configuration comes from environment variables - copy .env.example and replace the placeholders.
-"""
 import argparse
 import os
 import re
@@ -40,14 +30,11 @@ def cfg():
         "job": os.environ.get("GLUE_JOB_NAME", "movie-screening-etl"),
         "rs_db": os.environ.get("REDSHIFT_DB", "dev"),
         "rs_workgroup": os.environ.get("REDSHIFT_WORKGROUP"),            # Redshift Serverless
-        "rs_cluster": os.environ.get("REDSHIFT_CLUSTER_ID"),             # ...or provisioned cluster
-        "rs_secret": os.environ.get("REDSHIFT_SECRET_ARN"),              # Secrets Manager (preferred) ...
-        "rs_user": os.environ.get("REDSHIFT_DB_USER"),                   # ...or temporary-credentials user
-        "rs_role": need("REDSHIFT_IAM_ROLE_ARN"),                        # role Redshift assumes to read S3
+        "rs_cluster": os.environ.get("REDSHIFT_CLUSTER_ID"),             
+        "rs_secret": os.environ.get("REDSHIFT_SECRET_ARN"),              # Secrets Manager
+        "rs_user": os.environ.get("REDSHIFT_DB_USER"),                   
+        "rs_role": need("REDSHIFT_IAM_ROLE_ARN"),                        
     }
-
-
-# ---------------------------------------------------------------------------- S3
 def upload_data(c):
     s3, n = boto3.client("s3", region_name=c["region"]), 0
     base = os.path.join(ROOT, "data", "raw")
@@ -60,7 +47,6 @@ def upload_data(c):
     print(f"uploaded {n} files -> s3://{c['bucket']}/raw/")
 
 
-# ---------------------------------------------------------------------------- Glue
 def deploy_job(c):
     s3, glue = boto3.client("s3", region_name=c["region"]), boto3.client("glue", region_name=c["region"])
     zpath = os.path.join(ROOT, "build", "etl_libs.zip")
@@ -112,7 +98,7 @@ def run_job(c, start, end):
         time.sleep(20)
 
 
-# ---------------------------------------------------------------------------- Redshift (Data API: no driver, no VPC plumbing)
+
 def rs_client(c):
     return boto3.client("redshift-data", region_name=c["region"])
 
@@ -164,12 +150,12 @@ def load(c, start, end):
           f"DELETE FROM {S}.dim_theater", copy(f"{S}.dim_theater", "dim_theater"),
           f"CREATE TEMP TABLE stg_fact (LIKE {S}.fact_screenings)",
           f"CREATE TEMP TABLE stg_agg (LIKE {S}.agg_daily_movie)"]
-    if start and end:                                    # incremental: only the requested days
+    if start and end:                                    
         for d in days(start, end):
             st += [copy("stg_fact", f"fact_screenings/part_dt={d}"), copy("stg_agg", f"agg_daily_movie/part_dt={d}")]
-    else:                                                # full refresh of the whole prefix
+    else:                                                
         st += [copy("stg_fact", "fact_screenings"), copy("stg_agg", "agg_daily_movie")]
-    st += [  # idempotent upsert: delete matching keys, insert fresh rows (re-running a day never duplicates)
+    st += [ 
         f"DELETE FROM {S}.fact_screenings USING stg_fact WHERE fact_screenings.screening_id = stg_fact.screening_id",
         f"INSERT INTO {S}.fact_screenings SELECT * FROM stg_fact",
         f"DELETE FROM {S}.agg_daily_movie USING stg_agg WHERE agg_daily_movie.show_date = stg_agg.show_date "
@@ -198,7 +184,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     for d in (a.start, a.end):
         if d:
-            date.fromisoformat(d)                        # fail fast on malformed dates (they end up inside SQL)
+            date.fromisoformat(d)                        
     c = cfg()
     if a.step in ("upload-data", "all"):
         upload_data(c)
