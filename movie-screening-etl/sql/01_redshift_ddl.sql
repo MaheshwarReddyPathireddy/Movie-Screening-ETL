@@ -1,5 +1,4 @@
--- Movie screening warehouse (Amazon Redshift / Redshift Serverless)
--- Column order MUST match the Parquet written by glue_job.py (see src/schema.py) - COPY maps by position.
+--
 CREATE SCHEMA IF NOT EXISTS movies_dw;
 
 CREATE TABLE IF NOT EXISTS movies_dw.dim_movie (
@@ -22,7 +21,7 @@ CREATE TABLE IF NOT EXISTS movies_dw.dim_theater (
     PRIMARY KEY (theater_id)
 ) DISTSTYLE ALL SORTKEY (theater_id);
 
--- Grain: one row per screening (a movie on a screen at a time).
+
 CREATE TABLE IF NOT EXISTS movies_dw.fact_screenings (
     screening_id        VARCHAR(30)   NOT NULL,
     theater_id          VARCHAR(10)   NOT NULL,
@@ -32,14 +31,14 @@ CREATE TABLE IF NOT EXISTS movies_dw.fact_screenings (
     show_date           DATE          NOT NULL,
     year_month          CHAR(7),
     show_hour           INT,
-    day_of_week         INT,                -- 1=Mon .. 7=Sun
+    day_of_week         INT,                
     is_weekend          BOOLEAN,
     daypart             VARCHAR(12),
     format              VARCHAR(6),
     capacity            INT,
     tickets_sold        INT,
     ticket_price        DECIMAL(8,2),
-    price_imputed       BOOLEAN,            -- data-lineage flags: analysts can exclude repaired rows
+    price_imputed       BOOLEAN,            
     oversold_capped     BOOLEAN,
     ticket_revenue      DECIMAL(12,2),
     concessions_revenue DECIMAL(10,2),
