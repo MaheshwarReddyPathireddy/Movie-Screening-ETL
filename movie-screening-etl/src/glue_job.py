@@ -1,11 +1,4 @@
-"""AWS Glue (PySpark) entry point  -  ALSO runs on a laptop:  python src/glue_job.py --local ...
 
-Glue job parameters (Job details > Job parameters):
-  --raw_path        s3://YOUR_BUCKET/raw
-  --curated_path    s3://YOUR_BUCKET/curated
-  --quarantine_path s3://YOUR_BUCKET/quarantine
-  --start_date 2025-01-01 --end_date 2025-02-28      (optional: backfill / daily increment window)
-"""
 import json
 import sys
 
@@ -13,10 +6,10 @@ from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-import quality                                   # noqa: E402
-from transforms import run_transforms            # noqa: E402
+import quality                                   
+from transforms import run_transforms           
 
-try:                                             # present only inside AWS Glue
+try:                                             
     from awsglue.context import GlueContext
     from awsglue.job import Job
     from awsglue.utils import getResolvedOptions
@@ -57,7 +50,7 @@ def main():
     raw, cur, qua = args["raw_path"].rstrip("/"), args["curated_path"].rstrip("/"), args["quarantine_path"].rstrip("/")
     csv = lambda p: spark.read.option("header", True).option("inferSchema", False).option("multiLine", False).csv(p)
 
-    # Hive-style folders dt=YYYY-MM-DD are discovered as a column -> cheap partition pruning for incremental runs
+  #we have selected the folders in hive styel partition , as they will support cheap pruning
     screenings = spark.read.option("header", True).option("inferSchema", False).option("basePath", f"{raw}/screenings").csv(f"{raw}/screenings")
     if args.get("start_date"):
         screenings = screenings.filter(F.col("dt") >= args["start_date"])
@@ -77,8 +70,7 @@ def main():
 
     # ---- load: Parquet (columnar + compressed), one folder per show_date.
     # Daily partitions + dynamic partition overwrite => an incremental run replaces ONLY the days it processed
-    # (monthly partitions would silently wipe earlier days of the month).  `part_dt` lives in the path only,
-    # so Redshift COPY sees exactly the table's columns.
+    
     spark.sparkContext._jsc.hadoopConfiguration().set("mapreduce.fileoutputcommitter.marksuccessfuljobs", "false")  # no _SUCCESS files in COPY prefix
     for name in ("fact_screenings", "agg_daily_movie"):
         (out[name].withColumn("part_dt", F.col("show_date").cast("string"))
