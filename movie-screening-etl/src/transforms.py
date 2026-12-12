@@ -1,9 +1,4 @@
-"""All business logic as pure DataFrame -> DataFrame functions (no I/O), so the same code runs in
-AWS Glue, EMR, Databricks, a laptop, and in unit tests.  Targets Spark 3.3-3.5 (Glue 4.0 / 5.0).
 
-Pipeline:  raw (all-string) -> normalise -> de-duplicate (latest extract wins) -> join dims
-           -> validate (quarantine rejects with a reason) -> impute / cap -> derive metrics -> aggregate
-"""
 from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
@@ -14,10 +9,9 @@ def configure(spark: SparkSession):
     spark.conf.set("spark.sql.ansi.enabled", "false")                   # bad casts -> NULL (then validated), not a crash
     spark.conf.set("spark.sql.legacy.timeParserPolicy", "CORRECTED")    # strict, predictable datetime parsing
     spark.conf.set("spark.sql.sources.partitionOverwriteMode", "dynamic")  # re-runs only replace touched partitions
-    spark.conf.set("spark.sql.parquet.outputTimestampType", "TIMESTAMP_MICROS")  # Redshift COPY can't read Spark's default INT96
+    spark.conf.set("spark.sql.parquet.outputTimestampType", "TIMESTAMP_MICROS")  
 
 
-# ----------------------------------------------------------------------------------- dimensions
 def clean_movies(raw: DataFrame) -> DataFrame:
     return (raw.select(
         F.trim("movie_id").alias("movie_id"),
@@ -40,7 +34,6 @@ def clean_theaters(raw: DataFrame) -> DataFrame:
     ).dropDuplicates(["theater_id"]).select(*DIM_THEATER_COLS))
 
 
-# ----------------------------------------------------------------------------------- screenings
 def normalise_and_dedupe(raw: DataFrame):
     """Cast + trim every raw column and keep ONE row per screening_id (latest extract_ts wins)."""
     s = raw.select(*[F.trim(F.col(c)).alias(c) for c in RAW_SCREENING_COLS])
@@ -59,8 +52,7 @@ def normalise_and_dedupe(raw: DataFrame):
 
 
 def validate_and_split(deduped: DataFrame, movies: DataFrame, theaters: DataFrame):
-    """Attach dimension attributes, tag each row with the FIRST rule it violates, split valid / rejected."""
-    # average price per (theater, format) -> used only to impute a missing price
+    """Attach dimension attributes, tag each row with the FIRST rule it violates, split valid / rejected.""
     wp = Window.partitionBy("theater_id", "format")
     d = (deduped
          .withColumn("fallback_price", F.round(F.avg("ticket_price").over(wp), 2))
