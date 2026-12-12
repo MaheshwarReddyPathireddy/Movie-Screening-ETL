@@ -1,5 +1,5 @@
 -- Business analytics on the curated warehouse. Portable subset of Redshift + SQLite SQL
--- (on Redshift: SET search_path TO movies_dw;).   Format:  -- name: <id> | <business question>
+-- I have generated these queries using Ai
 
 -- name: 01_daily_revenue_trend | How is daily revenue trending (7-day average + same-weekday growth)? [latest 14 days]
 WITH daily AS (
